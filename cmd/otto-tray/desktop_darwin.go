@@ -18,7 +18,7 @@ func platformDesktopRunning(candidate desktopCandidate) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	// The leading anchor also prevents the pattern from being parsed as an option.
-	err := exec.CommandContext(ctx, "pgrep", "-f", macExecutablePattern(candidate.ExecutablePath)).Run() //nolint:gosec // executable path comes from a validated installed candidate
+	err := exec.CommandContext(ctx, "/usr/bin/pgrep", "-f", macExecutablePattern(candidate.ExecutablePath)).Run() //nolint:gosec // executable path comes from a validated installed candidate
 	if err == nil {
 		return true, nil
 	}
