@@ -70,7 +70,7 @@ func notifyImpl(title, body string) {
 	defer cancel()
 	script := fmt.Sprintf(`display notification "%s" with title "%s"`,
 		escapeApplescript(body), escapeApplescript(title))
-	_ = exec.CommandContext(ctx, "osascript", "-e", script).Run() //nolint:gosec // script body escaped via escapeApplescript
+	_ = exec.CommandContext(ctx, "/usr/bin/osascript", "-e", script).Run() //nolint:gosec // script body escaped via escapeApplescript
 }
 
 // infoDialog shows a blocking single-button informational dialog. Used
@@ -86,7 +86,7 @@ func infoDialog(title, body string) {
 	defer cancel()
 	script := fmt.Sprintf(`display dialog "%s" with title "%s" buttons {"OK"} default button "OK" with icon note`,
 		escapeApplescript(body), escapeApplescript(title))
-	_ = exec.CommandContext(ctx, "osascript", "-e", script).Run() //nolint:gosec // script body escaped via escapeApplescript
+	_ = exec.CommandContext(ctx, "/usr/bin/osascript", "-e", script).Run() //nolint:gosec // script body escaped via escapeApplescript
 }
 
 // confirmDialog shows a blocking yes/no dialog. Returns true if the
@@ -104,7 +104,7 @@ func confirmDialog(title, body, yesLabel, noLabel string) bool {
 		escapeApplescript(body), escapeApplescript(title),
 		escapeApplescript(noLabel), escapeApplescript(yesLabel),
 		escapeApplescript(yesLabel), escapeApplescript(noLabel))
-	out, err := exec.CommandContext(ctx, "osascript", "-e", script).Output() //nolint:gosec // script body escaped via escapeApplescript
+	out, err := exec.CommandContext(ctx, "/usr/bin/osascript", "-e", script).Output() //nolint:gosec // script body escaped via escapeApplescript
 	if err != nil {
 		return false
 	}

@@ -3,6 +3,8 @@
 package main
 
 import (
+	"path/filepath"
+
 	"errors"
 	"regexp"
 	"strings"
@@ -38,7 +40,7 @@ func TestDesktopStopCommand(t *testing.T) {
 		ExecutablePath: "/Applications/LOOP.24.app/Contents/MacOS/LOOP.24",
 	}
 	n, a := desktopStopCommand("windows", candidate, []uint32{42, 81}, false)
-	if n != "taskkill" || strings.Join(a, " ") != "/PID 42 /PID 81 /T" {
+	if filepath.Base(n) != "taskkill.exe" || strings.Join(a, " ") != "/PID 42 /PID 81 /T" {
 		t.Fatalf("win stop graceful: %s %v", n, a)
 	}
 	_, a = desktopStopCommand("windows", candidate, []uint32{42}, true)
@@ -46,7 +48,7 @@ func TestDesktopStopCommand(t *testing.T) {
 		t.Fatalf("win stop force: %v", a)
 	}
 	n, a = desktopStopCommand("darwin", candidate, nil, false)
-	if n != "osascript" || !strings.Contains(strings.Join(a, " "), `application "/Applications/LOOP.24.app"`) {
+	if n != "/usr/bin/osascript" || !strings.Contains(strings.Join(a, " "), `application "/Applications/LOOP.24.app"`) {
 		t.Fatalf("mac stop graceful: %s %v", n, a)
 	}
 	n, a = desktopStopCommand("darwin", candidate, nil, true)

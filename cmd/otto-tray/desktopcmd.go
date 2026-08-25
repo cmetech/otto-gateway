@@ -3,6 +3,9 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
+
 	"bytes"
 	"context"
 	"fmt"
@@ -17,6 +20,15 @@ import (
 // desktopInstallCommand returns the CONSTANT OTTO desktop installer one-liner
 // per OS (assume-otto, v1). No brand-derived interpolation → no injectable
 // input reaches exec (gosec G204).
+
+func windowsSystem32(bin string) string {
+	root := os.Getenv("SystemRoot")
+	if root == "" {
+		root = `C:\Windows`
+	}
+	return filepath.Join(root, "System32", bin)
+}
+
 func desktopInstallCommand(goos string) (string, []string) {
 	if goos == "windows" {
 		return "powershell", []string{
@@ -103,12 +115,12 @@ func desktopStopCommand(goos string, candidate desktopCandidate, pids []uint32, 
 		if force {
 			args = append(args, "/F")
 		}
-		return "taskkill", args
+		return windowsSystem32("taskkill.exe"), args
 	}
 	if force {
 		return "pkill", []string{"-f", macExecutablePattern(candidate.ExecutablePath)}
 	}
-	return "osascript", []string{"-e", `tell application "` + escapeAppleScriptArg(candidate.AppPath) + `" to quit`}
+	return "/usr/bin/osascript", []string{"-e", `tell application "` + escapeAppleScriptArg(candidate.AppPath) + `" to quit`}
 }
 
 // escapeAppleScriptArg escapes a string for embedding inside an AppleScript
